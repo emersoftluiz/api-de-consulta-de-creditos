@@ -1,0 +1,15 @@
+# Etapa 1: Build da aplicação Java com Maven
+FROM maven:3.9.6-sapmachine-17 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+# Etapa 2: Criação da imagem de produção final
+FROM openjdk:17-slim-bullseye
+WORKDIR /app
+# Copia o JAR da aplicação e os arquivos de propriedades do estágio de build
+COPY --from=build /app/target/credito-api-0.0.1-SNAPSHOT.jar .
+COPY --from=build /app/src/main/resources/application.properties .
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "credito-api-0.0.1-SNAPSHOT.jar"]
